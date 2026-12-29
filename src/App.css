@@ -6,12 +6,31 @@ main {
   gap: 24px;
   padding: 40px;
   font-family: sans-serif;
+  color: #1e293b;
+}
+
+h1 {
+  margin: 0;
 }
 
 button {
   padding: 12px 24px;
   cursor: pointer;
   font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #1d4ed8;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .numbers {
@@ -30,5 +49,81 @@ button {
   background: #2563eb;
   color: white;
   font-weight: bold;
+}
+
+.history {
+  text-align: center;
+  line-height: 1.5;
+}
+
+.history h2 {
+  margin-bottom: 12px;
+}
+
+.history p {
+  margin: 5px;
+}
+
+.statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(220px, 1fr));
+  gap: 20px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.stat-card {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.stat-card h2 {
+  font-size: 18px;
+}
+
+.stat-card p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.ranking {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ranking span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
+}
+
+.ranking small {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: normal;
+}
+
+.error {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  main {
+    padding: 24px 12px;
+  }
+
+  .statistics {
+    grid-template-columns: 1fr;
+  }
 }
 
