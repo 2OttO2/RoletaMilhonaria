@@ -3,7 +3,6 @@ name: Atualizar Lotofácil
 
 on:
   workflow_dispatch:
-
   schedule:
     - cron: '30 3 * * *'
 
@@ -59,7 +58,15 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: npm install
 
+      - name: Gerar build
+        if: steps.changes.outputs.changed == 'true'
+        run: npm run build
+
       - name: Publicar GitHub Pages
         if: steps.changes.outputs.changed == 'true'
-        run: npm run deploy
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
 
