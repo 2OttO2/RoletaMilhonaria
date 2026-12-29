@@ -6,7 +6,14 @@ main {
   gap: 24px;
   padding: 40px;
   font-family: sans-serif;
-  color: #1e293b;
+  color: #ffffff;
+}
+
+h1,
+h2,
+p,
+small {
+  color: #ffffff;
 }
 
 h1 {
@@ -20,7 +27,7 @@ button {
   border: none;
   border-radius: 8px;
   background: #2563eb;
-  color: white;
+  color: #ffffff;
   font-weight: bold;
 }
 
@@ -47,13 +54,14 @@ button:disabled {
   height: 50px;
   border-radius: 50%;
   background: #2563eb;
-  color: white;
+  color: #ffffff;
   font-weight: bold;
 }
 
 .history {
   text-align: center;
   line-height: 1.5;
+  color: #ffffff;
 }
 
 .history h2 {
@@ -74,9 +82,10 @@ button:disabled {
 
 .stat-card {
   padding: 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid #64748b;
   border-radius: 12px;
   text-align: center;
+  color: #ffffff;
 }
 
 .stat-card h2 {
@@ -84,7 +93,7 @@ button:disabled {
 }
 
 .stat-card p {
-  color: #64748b;
+  color: #ffffff;
   font-size: 14px;
 }
 
@@ -93,6 +102,7 @@ button:disabled {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
+  color: #ffffff;
 }
 
 .ranking span {
@@ -101,10 +111,11 @@ button:disabled {
   align-items: center;
   gap: 5px;
   font-weight: bold;
+  color: #ffffff;
 }
 
 .ranking small {
-  color: #64748b;
+  color: #ffffff;
   font-size: 11px;
   font-weight: normal;
 }
@@ -112,8 +123,8 @@ button:disabled {
 .error {
   padding: 12px;
   border-radius: 8px;
-  background: #fee2e2;
-  color: #991b1b;
+  background: #991b1b;
+  color: #ffffff;
   text-align: center;
 }
 
