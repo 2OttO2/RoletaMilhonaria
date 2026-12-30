@@ -10,6 +10,8 @@ BASE_URL = "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil"
 
 OUTPUT = Path("public/data/lotofacil.json")
 
+TOTAL_DRAWS = 100
+
 HEADERS = {
     "User-Agent": "Mozilla/5.0 RoletaMilhonaria/1.0",
     "Accept": "application/json",
@@ -28,14 +30,14 @@ def fetch_json(url):
             with urllib.request.urlopen(request, timeout=60) as response:
                 return json.loads(response.read().decode("utf-8"))
 
-        except (URLError, HTTPError, TimeoutError) as error:
+        except (URLError, HTTPError, TimeoutError, json.JSONDecodeError) as error:
             if attempt == 4:
                 raise RuntimeError(
                     f"Falha ao consultar {url}: {error}"
                 ) from error
 
             wait = 2 ** (attempt + 1)
-            print(f"Erro na consulta. Nova tentativa em {wait}s...")
+            print(f"Erro na consulta. Nova tentativa em {wait}s...", flush=True)
             time.sleep(wait)
 
 
@@ -67,54 +69,24 @@ def normalize_draw(item):
     }
 
 
-def load_existing():
-    if not OUTPUT.exists():
-        return []
-
-    with OUTPUT.open("r", encoding="utf-8") as file:
-        database = json.load(file)
-
-    draws = database["draws"]
-
-    draws.sort(key=lambda draw: draw["contest"])
-
-    for index, draw in enumerate(draws, start=1):
-        if draw["contest"] != index:
-            raise ValueError(
-                f"Histórico existente possui falha no concurso {index}"
-            )
-
-        if len(draw["numbers"]) != 15:
-            raise ValueError(
-                f"Dados inválidos no concurso {index}"
-            )
-
-    return draws
-
-
 def main():
-    print("Consultando último concurso na Caixa...")
+    print("Consultando último concurso na Caixa...", flush=True)
 
     latest_data = fetch_json(BASE_URL)
     latest_contest = int(latest_data["numero"])
 
-    draws = load_existing()
+    first_contest = max(1, latest_contest - TOTAL_DRAWS + 1)
 
-    current_contest = draws[-1]["contest"] if draws else 0
+    print(f"Último concurso: {latest_contest}", flush=True)
+    print(f"Baixando concursos {first_contest} até {latest_contest}...", flush=True)
 
-    if current_contest > latest_contest:
-        raise ValueError(
-            "O histórico local está à frente da API da Caixa."
+    draws = []
+
+    for contest in range(first_contest, latest_contest + 1):
+        print(
+            f"Baixando concurso {contest}/{latest_contest}...",
+            flush=True
         )
-
-    print(f"Último concurso na Caixa: {latest_contest}")
-    print(f"Último concurso local: {current_contest}")
-
-    if current_contest == 0:
-        print("Histórico vazio. Baixando todos os concursos.")
-
-    for contest in range(current_contest + 1, latest_contest + 1):
-        print(f"Baixando concurso {contest}/{latest_contest}...")
 
         data = (
             latest_data
@@ -155,10 +127,10 @@ def main():
 
     temporary.replace(OUTPUT)
 
-    print("\nAtualização concluída!")
-    print(f"Concursos armazenados: {len(draws)}")
-    print(f"Último concurso: {latest_contest}")
-    print(f"Arquivo salvo em: {OUTPUT}")
+    print("\nAtualização concluída!", flush=True)
+    print(f"Concursos armazenados: {len(draws)}", flush=True)
+    print(f"Último concurso: {latest_contest}", flush=True)
+    print(f"Arquivo salvo em: {OUTPUT}", flush=True)
 
 
 if __name__ == "__main__":
