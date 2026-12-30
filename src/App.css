@@ -129,6 +129,17 @@ button:disabled {
 }
 
 @media (max-width: 520px) {
+
+  :root {
+  color-scheme: dark;
+  }
+
+  body {
+  background-color: #121212;
+  color: #ffffff;
+  }
+
+
   main {
     padding: 24px 12px;
   }
