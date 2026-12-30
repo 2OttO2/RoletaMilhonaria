@@ -93,64 +93,63 @@ function App() {
   const analysis = useMemo(() => {
     if (!history?.draws?.length) return null
 
-    const draws = history.draws
-    const recent50 = draws.slice(-50)
-    const recent100 = draws.slice(-100)
+    const draws = history.draws.slice(-100)
 
     const statistics = Array.from(
       { length: 25 },
       (_, index) => {
         const number = index + 1
 
-        const frequencyAll = draws.filter(
-          (draw) => draw.numbers.includes(number)
-        ).length
-
-        const frequency50 = recent50.filter(
-          (draw) => draw.numbers.includes(number)
-        ).length
-
-        const frequency100 = recent100.filter(
+        const frequency100 = draws.filter(
           (draw) => draw.numbers.includes(number)
         ).length
 
         let delay = 0
 
         for (let i = draws.length - 1; i >= 0; i--) {
-          if (draws[i].numbers.includes(number)) break
+          if (draws[i].numbers.includes(number)) {
+            break
+          }
+
           delay++
         }
 
         return {
           number,
-          frequencyAll,
-          frequency50,
           frequency100,
           delay,
         }
       }
     )
 
-    const averageAll =
-      statistics.reduce((sum, item) => sum + item.frequencyAll, 0) / 25
-
-    const average50 =
-      statistics.reduce((sum, item) => sum + item.frequency50, 0) / 25
+    const averageFrequency =
+      statistics.reduce(
+        (sum, item) => sum + item.frequency100,
+        0
+      ) / 25
 
     const averageDelay =
-      statistics.reduce((sum, item) => sum + item.delay, 0) / 25
+      statistics.reduce(
+        (sum, item) => sum + item.delay,
+        0
+      ) / 25
 
     const weightedStatistics = statistics.map((item) => {
-      const allScore = normalize(item.frequencyAll, averageAll)
-      const recentScore = normalize(item.frequency50, average50)
-      const delayScore = normalize(item.delay, averageDelay)
+      const frequencyScore = normalize(
+        item.frequency100,
+        averageFrequency
+      )
 
-      // Frequência histórica: 30%
-      // Frequência recente: 50%
-      // Atraso: 20%
+      const delayScore = normalize(
+        item.delay,
+        averageDelay
+      )
+
+      // Frequência nos últimos 100 concursos: 80%
+      // Atraso nos últimos 100 concursos: 20%
+
       const score =
-        allScore * 0.30 +
-        recentScore * 0.50 +
+        frequencyScore * 0.80 +
         delayScore * 0.20
 
       return {
@@ -161,14 +160,21 @@ function App() {
 
     return {
       statistics: weightedStatistics,
+
       latestDraw: draws[draws.length - 1],
+
       totalDraws: draws.length,
+
       hotNumbers: [...weightedStatistics]
-        .sort((a, b) => b.frequency50 - a.frequency50)
+        .sort((a, b) => b.frequency100 - a.frequency100)
         .slice(0, 5),
+
       overdueNumbers: [...weightedStatistics]
         .sort((a, b) => b.delay - a.delay)
         .slice(0, 5),
+
+      frequencyRanking: [...weightedStatistics]
+        .sort((a, b) => a.number - b.number),
     }
   }, [history])
 
@@ -222,16 +228,17 @@ function App() {
           </div>
 
           <section className="statistics">
+
             <div className="stat-card">
               <h2>Mais frequentes</h2>
 
-              <p>Últimos 50 concursos</p>
+              <p>Últimos 100 concursos</p>
 
               <div className="ranking">
                 {analysis.hotNumbers.map((item) => (
                   <span key={item.number}>
                     {String(item.number).padStart(2, '0')}
-                    <small>{item.frequency50} vezes</small>
+                    <small>{item.frequency100} vezes</small>
                   </span>
                 ))}
               </div>
@@ -240,16 +247,38 @@ function App() {
             <div className="stat-card">
               <h2>Mais atrasados</h2>
 
-              <p>Concursos sem aparecer</p>
+              <p>Concursos sem aparecer (últimos 100)</p>
 
               <div className="ranking">
                 {analysis.overdueNumbers.map((item) => (
                   <span key={item.number}>
                     {String(item.number).padStart(2, '0')}
-                    <small>{item.delay} concursos</small>
+                    <small>
+                      {item.delay >= 100
+                        ? '100+ concursos'
+                        : `${item.delay} concursos`}
+                    </small>
                   </span>
                 ))}
               </div>
+            </div>
+
+          </section>
+
+          <section className="stat-card all-frequency">
+            <h2>Frequência dos números</h2>
+
+            <p>
+              Quantidade de aparições nos últimos 100 concursos
+            </p>
+
+            <div className="ranking">
+              {analysis.frequencyRanking.map((item) => (
+                <span key={item.number}>
+                  {String(item.number).padStart(2, '0')}
+                  <small>{item.frequency100} vezes</small>
+                </span>
+              ))}
             </div>
           </section>
         </>
